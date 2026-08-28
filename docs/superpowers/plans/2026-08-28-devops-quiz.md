@@ -552,7 +552,7 @@ function isValidQuestion(q, subjectCode) {
     const errors = [];
     const cfg = SUBJECT_CONFIG[subjectCode];
     if (!q || typeof q !== 'object') return { ok: false, errors: ['题目不是对象'] };
-    if (typeof q.id !== 'string' || !/^[a-z]+-\d{3,}$/.test(q.id)) {
+    if (typeof q.id !== 'string' || !/^[a-z0-9]+-\d{3,}$/.test(q.id)) {
         errors.push(`id 格式非法: ${q.id}(应为 科目代码-数字,如 k8s-001)`);
     }
     if (!['single', 'multi', 'judge'].includes(q.type)) errors.push(`type 非法: ${q.type}`);
