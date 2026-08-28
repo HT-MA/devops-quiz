@@ -815,26 +815,26 @@ footer {
 /* ===== Light Theme Adjustments ===== */
 [data-theme="light"] .bg-grid {
     background-image:
-        linear-gradient(rgba(77,139,255,0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(77,139,255,0.04) 1px, transparent 1px);
+        linear-gradient(rgba(50,108,229,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(50,108,229,0.04) 1px, transparent 1px);
 }
 [data-theme="light"] .bg-glow {
     background:
-        radial-gradient(ellipse 600px 400px at 15% 10%, rgba(77,139,255,0.06), transparent),
+        radial-gradient(ellipse 600px 400px at 15% 10%, rgba(50,108,229,0.06), transparent),
         radial-gradient(ellipse 500px 500px at 85% 70%, rgba(217,101,0,0.04), transparent);
 }
 [data-theme="light"] .hero-bg {
     background:
-        radial-gradient(ellipse 700px 500px at 20% 40%, rgba(77,139,255,0.08), transparent 60%),
+        radial-gradient(ellipse 700px 500px at 20% 40%, rgba(50,108,229,0.08), transparent 60%),
         radial-gradient(ellipse 500px 400px at 80% 30%, rgba(217,101,0,0.04), transparent 60%);
 }
 [data-theme="light"] .page-header-bg {
     background:
-        radial-gradient(ellipse 600px 400px at 30% 50%, rgba(77,139,255,0.06), transparent 60%),
+        radial-gradient(ellipse 600px 400px at 30% 50%, rgba(50,108,229,0.06), transparent 60%),
         radial-gradient(ellipse 400px 300px at 80% 30%, rgba(217,101,0,0.03), transparent 60%);
 }
 [data-theme="light"] .quiz-explanation {
-    background: rgba(77,139,255,0.05);
+    background: rgba(50,108,229,0.05);
 }
 [data-theme="light"] .logo-text {
     background: linear-gradient(90deg, var(--text-0), var(--accent));
