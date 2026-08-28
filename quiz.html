@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="答题中 | 运维忍者 — DevOps 在线刷题,练习模式即时反馈,考试模式计时批改,覆盖 Kubernetes、Linux、Git、Jenkins、Terraform。">
+    <meta name="keywords" content="答题中 | 运维忍者 — DevOps 在线刷题,练习模式即时反馈,考试模式计时批改,覆盖 Kubernetes、Linux、Git、Jenkins、Terraform。">
+    <title>答题中 | 运维忍者</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Page-specific tweaks */
+        .quiz-mode-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 700;
+            margin-left: 12px;
+        }
+        .quiz-mode-badge.practice { background: var(--accent-dim); color: var(--accent); }
+        .quiz-mode-badge.exam { background: var(--warm-dim); color: var(--warm); }
+        .quiz-exam-title { font-size: 14px; color: var(--text-1); }
+        .quiz-exam-title strong { color: var(--text-0); }
+        .quiz-q-number { margin-left: auto; }
+        .quiz-review-list {
+            display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0;
+            justify-content: center;
+        }
+        .quiz-review-pill {
+            width: 36px; height: 36px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+            background: var(--bg-3); color: var(--text-2); cursor: pointer;
+            border: 1px solid var(--border); transition: all 0.2s;
+        }
+        .quiz-review-pill.answered { background: var(--accent-dim); color: var(--accent); border-color: var(--border-hi); }
+        .quiz-review-pill.correct { background: rgba(0,200,83,0.12); color: var(--green); border-color: rgba(0,200,83,0.3); }
+        .quiz-review-pill.wrong { background: var(--red-dim); color: var(--red); border-color: rgba(255,100,128,0.3); }
+        .quiz-review-pill:hover { transform: translateY(-2px); }
+        .quiz-empty { text-align: center; padding: 80px 24px; }
+        .quiz-empty h2 { font-size: 24px; margin-bottom: 12px; }
+        .quiz-empty p { color: var(--text-1); margin-bottom: 24px; }
+        .no-timer { color: var(--text-2) !important; background: transparent !important; border: 1px dashed var(--border) !important; }
+    </style>
+<script>try{const t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<!-- ===== Navigation ===== -->
+<nav id="nav"></nav>
+
+<!-- ===== Page Header ===== -->
+<header class="page-header" style="padding: 100px 0 30px;">
+    <div class="page-header-bg"></div>
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="index.html">首页</a>
+            <span class="sep">/</span>
+            <a href="practice.html">模拟考试</a>
+            <span class="sep">/</span>
+            <span id="crumbExam">答题</span>
+        </div>
+        <h1 id="pageTitle">答题中<span class="quiz-mode-badge" id="modeBadge">模式</span></h1>
+        <p class="quiz-exam-title" id="examMeta">载入中…</p>
+    </div>
+</header>
+
+<!-- ===== Quiz Body ===== -->
+<section class="section" style="padding-top: 20px; padding-bottom: 80px;">
+    <div class="container">
+        <div class="quiz-container">
+
+            <!-- Quiz header (progress / timer) -->
+            <div class="quiz-header" id="quizHeader">
+                <div class="quiz-progress">
+                    <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="progressFill" style="width:0%"></div></div>
+                    <div class="quiz-progress-text" id="progressText">0 / 0</div>
+                </div>
+                <div class="quiz-timer" id="quizTimer">--:--</div>
+            </div>
+
+            <!-- Question area -->
+            <div id="questionArea"></div>
+
+            <!-- Navigation -->
+            <div class="quiz-nav" id="quizNav" style="display:none;">
+                <button class="quiz-nav-btn" id="prevBtn">← 上一题</button>
+                <div style="display:flex;gap:12px;">
+                    <button class="quiz-nav-btn" id="reviewBtn" style="display:none;">题号导航</button>
+                    <button class="quiz-nav-btn primary" id="actionBtn">下一题 →</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer id="footer"></footer>
+
+<script src="app.js"></script>
+<script src="exam-config.js"></script>
+<script src="banks/questions-k8s.js"></script>
+<script src="banks/questions-linux.js"></script>
+<script src="banks/questions-git.js"></script>
+<script src="banks/questions-jenkins.js"></script>
+<script src="banks/questions-terraform.js"></script>
+<script src="questions-bank.js"></script>
+<script>
+/* ============================================================
+ * 运维忍者 OpsNinja — DevOps 刷题答题系统
+ * 支持练习模式(即时反馈)与考试模式(计时统一批改)
+ * 依赖: EXAM_META(exam-config.js)、QUESTION_BANK(questions-bank.js)
+ * ============================================================ */
+
+/* ===== 运行状态(挂到 window 供 E2E 测试读取) ===== */
+const state = {
+    examCode: null,
+    mode: 'practice',
+    currentIndex: 0,
+    userAnswers: [],
+    submitted: [],
+    finished: false,
+    timeLeft: 0,
+    timerId: null,
+    questions: []
+};
+window.__QUIZ_STATE__ = state;
+
+/* ===== 工具函数 ===== */
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(window.location.search);
+const formatTime = (s) => {
+    const m = Math.floor(s / 60).toString().padStart(2, '0');
+    const sec = (s % 60).toString().padStart(2, '0');
+    return `${m}:${sec}`;
+};
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+const isAnswerCorrect = (q, ua) => {
+    if (!ua || ua.length === 0) return false;
+    if (q.type === '多选题') {
+        if (ua.length !== q.correctAnswers.length) return false;
+        return ua.every(a => q.correctAnswers.includes(a));
+    }
+    return ua[0] === q.correctAnswers[0];
+};
+
+/* ===== 初始化 ===== */
+function init() {
+    state.examCode = params.get('exam') || 'k8s';
+    state.mode = (params.get('mode') === 'exam') ? 'exam' : 'practice';
+
+    const meta = EXAM_META[state.examCode];
+
+    /* 未知科目:友好提示 */
+    if (!meta) {
+        $('crumbExam').textContent = '未找到科目';
+        $('pageTitle').textContent = '未找到该科目';
+        $('examMeta').textContent = `未找到 "${state.examCode}" 对应的科目配置,请从刷题中心重新选择。`;
+        $('quizTimer').textContent = '--:--';
+        $('quizTimer').classList.add('no-timer');
+        $('quizNav').style.display = 'none';
+        $('questionArea').innerHTML = `
+            <div class="quiz-empty">
+                <h2>未找到该科目</h2>
+                <p>「${esc(state.examCode)}」不存在或尚未开放,请从刷题中心选择已有科目。</p>
+                <a class="quiz-nav-btn primary" href="practice.html">返回刷题中心</a>
+            </div>`;
+        return;
+    }
+
+    const nParam = parseInt(params.get('n'), 10);
+    const n = Number.isInteger(nParam) && nParam > 0 ? nParam : meta.qcount;
+    state.questions = getQuestionsForExam(state.examCode, QUESTION_BANK, n);
+
+    /* 题库为空(文件缺失/加载失败) */
+    if (state.questions.length === 0) {
+        $('crumbExam').textContent = meta.name;
+        $('pageTitle').textContent = meta.name;
+        $('examMeta').textContent = '该科目题库加载失败或暂无题目,请稍后再试。';
+        $('quizTimer').textContent = '--:--';
+        $('quizTimer').classList.add('no-timer');
+        $('quizNav').style.display = 'none';
+        $('questionArea').innerHTML = `
+            <div class="quiz-empty">
+                <h2>题库未加载</h2>
+                <p>「${esc(meta.name)}」的题库文件加载失败,不影响其他科目,请稍后刷新重试。</p>
+                <a class="quiz-nav-btn primary" href="practice.html">返回刷题中心</a>
+            </div>`;
+        return;
+    }
+
+    const Qs = state.questions;
+    const topics = [...new Set(Qs.map(q => q.topic))].join(' / ');
+
+    $('crumbExam').textContent = meta.name;
+    $('pageTitle').innerHTML = `${meta.name}<span class="quiz-mode-badge ${state.mode}" id="modeBadge">${state.mode === 'practice' ? '练习模式' : '考试模式'}</span>`;
+    const certPart = meta.cert ? `<span class="cert-level level-aca">${meta.cert}</span> &nbsp; ` : '';
+    $('examMeta').innerHTML = `${certPart}本场题数:<strong>${Qs.length}</strong> 题 &nbsp;·&nbsp; 知识域:${topics}`;
+
+    state.userAnswers = new Array(Qs.length).fill(null);
+    state.submitted = new Array(Qs.length).fill(false);
+    state.currentIndex = 0;
+
+    const timerEl = $('quizTimer');
+    if (state.mode === 'exam') {
+        state.timeLeft = Math.round(meta.duration * 60 * Qs.length / meta.qcount);
+        timerEl.textContent = formatTime(state.timeLeft);
+        startTimer();
+    } else {
+        timerEl.textContent = '不计时';
+        timerEl.classList.add('no-timer');
+    }
+
+    $('quizNav').style.display = 'flex';
+    renderQuestion();
+    updateProgress();
+    bindNav();
+
+    /* 考试中误刷新/关闭页面防护 */
+    window.addEventListener('beforeunload', (e) => {
+        if (state.mode === 'exam' && !state.finished) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+}
+
+/* ===== 计时器 ===== */
+function startTimer() {
+    if (state.timerId) clearInterval(state.timerId);
+    state.timerId = setInterval(() => {
+        state.timeLeft--;
+        const el = $('quizTimer');
+        el.textContent = formatTime(state.timeLeft);
+        el.classList.toggle('warning', state.timeLeft <= 300 && state.timeLeft > 60);
+        el.classList.toggle('danger', state.timeLeft <= 60);
+        if (state.timeLeft <= 0) {
+            clearInterval(state.timerId);
+            alert('考试时间到,系统将自动交卷。');
+            finishExam();
+        }
+    }, 1000);
+}
+
+/* ===== 渲染当前题目 ===== */
+function renderQuestion() {
+    const i = state.currentIndex;
+    const q = state.questions[i];
+    const ua = state.userAnswers[i];
+    const isSubmitted = state.submitted[i];
+    const showResult = isSubmitted || state.finished;
+
+    const optionLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
+    let optionsHTML = '';
+    q.options.forEach((opt, idx) => {
+        let cls = 'quiz-option';
+        const isSelected = ua && ua.includes(idx);
+        if (showResult) {
+            cls += ' disabled';
+            if (q.correctAnswers.includes(idx)) cls += ' correct';
+            if (isSelected && !q.correctAnswers.includes(idx)) cls += ' wrong';
+        } else if (isSelected) {
+            cls += ' selected';
+        }
+        optionsHTML += `
+            <div class="${cls}" data-idx="${idx}" onclick="selectOption(${idx})">
+                <span class="key">${optionLetters[idx]}</span>
+                <span>${esc(opt)}</span>
+            </div>`;
+    });
+
+    let explanationHTML = '';
+    if (showResult) {
+        const correct = isAnswerCorrect(q, ua);
+        const correctLetters = q.correctAnswers.map(a => optionLetters[a]).join('、');
+        explanationHTML = `
+            <div class="quiz-explanation">
+                <h4>${correct ? '回答正确' : '回答错误'} · 正确答案:${correctLetters}</h4>
+                <p>${esc(q.explanation)}</p>
+                <div class="ref">📖 参考:<a href="${esc(q.ref)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">${esc(q.ref)}</a></div>
+            </div>`;
+    }
+
+    const diffColor = q.difficulty === '简单' ? 'var(--green)' : q.difficulty === '中等' ? 'var(--warm)' : 'var(--red)';
+
+    $('questionArea').innerHTML = `
+        <div class="quiz-question">
+            <div class="quiz-q-meta">
+                <span class="quiz-q-tag difficulty" style="color:${diffColor}">${esc(q.difficulty)}</span>
+                <span class="quiz-q-tag topic">${esc(q.topic)}</span>
+                <span class="quiz-q-tag type">${esc(q.type)}</span>
+                <span class="quiz-q-number">第 ${i + 1} 题 / 共 ${state.questions.length} 题</span>
+            </div>
+            <h2>${esc(q.question)}</h2>
+            <div class="quiz-options">${optionsHTML}</div>
+            ${explanationHTML}
+        </div>`;
+
+    updateNavButtons();
+}
+
+/* ===== 选择选项 ===== */
+function selectOption(idx) {
+    const i = state.currentIndex;
+    if (state.submitted[i] || state.finished) return;
+    const q = state.questions[i];
+    if (q.type === '多选题') {
+        if (!state.userAnswers[i]) state.userAnswers[i] = [];
+        const pos = state.userAnswers[i].indexOf(idx);
+        if (pos >= 0) {
+            state.userAnswers[i].splice(pos, 1);
+            if (state.userAnswers[i].length === 0) state.userAnswers[i] = null;
+        } else {
+            state.userAnswers[i].push(idx);
+        }
+    } else {
+        state.userAnswers[i] = [idx];
+    }
+    renderQuestion();
+    updateProgress();
+}
+
+/* ===== 进度条 ===== */
+function updateProgress() {
+    const total = state.questions.length;
+    const answered = state.userAnswers.filter(a => a && a.length > 0).length;
+    const pct = (answered / total) * 100;
+    $('progressFill').style.width = pct + '%';
+    $('progressText').textContent = `已答 ${answered} / ${total}`;
+}
+
+/* ===== 导航按钮 ===== */
+function updateNavButtons() {
+    const i = state.currentIndex;
+    const last = state.questions.length - 1;
+    $('prevBtn').disabled = (i === 0);
+
+    const actionBtn = $('actionBtn');
+    const reviewBtn = $('reviewBtn');
+    reviewBtn.style.display = 'none';
+
+    if (state.finished) {
+        reviewBtn.style.display = '';
+        reviewBtn.textContent = '← 返回成绩单';
+        reviewBtn.onclick = () => renderResults();
+        actionBtn.textContent = (i === last) ? '已是最后一题' : '下一题 →';
+        actionBtn.disabled = (i === last);
+        return;
+    }
+
+    if (state.mode === 'practice') {
+        if (!state.submitted[i]) {
+            actionBtn.textContent = '提交本题 ✓';
+            actionBtn.disabled = (!state.userAnswers[i] || state.userAnswers[i].length === 0);
+        } else {
+            if (i === last) {
+                actionBtn.textContent = '查看成绩 📊';
+            } else {
+                actionBtn.textContent = '下一题 →';
+            }
+            actionBtn.disabled = false;
+        }
+    } else {
+        if (i === last) {
+            actionBtn.textContent = '交卷 📤';
+        } else {
+            actionBtn.textContent = '下一题 →';
+        }
+        actionBtn.disabled = false;
+    }
+}
+
+/* ===== 绑定导航 ===== */
+function bindNav() {
+    $('prevBtn').addEventListener('click', () => {
+        if (state.currentIndex > 0) {
+            state.currentIndex--;
+            renderQuestion();
+        }
+    });
+
+    $('actionBtn').addEventListener('click', () => {
+        const i = state.currentIndex;
+        const last = state.questions.length - 1;
+
+        if (state.finished) {
+            if (i === last) {
+                renderResults();
+            } else {
+                state.currentIndex++;
+                renderQuestion();
+            }
+            return;
+        }
+
+        if (state.mode === 'practice') {
+            if (!state.submitted[i]) {
+                if (!state.userAnswers[i] || state.userAnswers[i].length === 0) return;
+                state.submitted[i] = true;
+                renderQuestion();
+            } else {
+                if (i === last) {
+                    finishExam();
+                } else {
+                    state.currentIndex++;
+                    renderQuestion();
+                }
+            }
+        } else {
+            if (i === last) {
+                const unanswered = state.userAnswers.filter(a => !a || a.length === 0).length;
+                if (unanswered > 0) {
+                    if (!confirm(`还有 ${unanswered} 题未作答,确定交卷吗?`)) return;
+                } else {
+                    if (!confirm('确定交卷吗?交卷后将统一批改并显示成绩。')) return;
+                }
+                finishExam();
+            } else {
+                state.currentIndex++;
+                renderQuestion();
+            }
+        }
+    });
+}
+
+/* ===== 交卷 / 显示成绩 ===== */
+function finishExam() {
+    if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+    /* 交卷后所有题进入"已批改"状态,renderQuestion 依据 state.finished 展示正确/错误与解析 */
+    state.finished = true;
+    renderResults();
+}
+
+/* ===== 成绩单 ===== */
+function renderResults() {
+    const total = state.questions.length;
+    const meta = EXAM_META[state.examCode] || { passScore: 80 };
+    let correct = 0, wrong = 0;
+    state.questions.forEach((q, i) => {
+        const ua = state.userAnswers[i];
+        if (!ua || ua.length === 0) wrong++;
+        else if (isAnswerCorrect(q, ua)) correct++;
+        else wrong++;
+    });
+
+    const score = Math.round((correct / total) * 100);
+    const pct = score;
+    const passScore = meta.passScore;
+    const passed = score >= passScore;
+
+    const r = 90;
+    const circ = 2 * Math.PI * r;
+    const offset = circ * (1 - pct / 100);
+    const ringColor = passed ? 'var(--green)' : (score >= 60 ? 'var(--accent)' : 'var(--red)');
+    const verdict = passed
+        ? `恭喜,你的成绩已达到本站通过线(${passScore} 分),继续保持!`
+        : (score >= 60
+            ? `成绩接近通过线,再针对薄弱知识点加强练习即可通关。`
+            : `成绩未达通过线,建议回到练习模式逐题突破并复习相关官方文档。`);
+
+    const optionLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
+    let pillsHTML = '';
+    state.questions.forEach((q, i) => {
+        const ua = state.userAnswers[i];
+        let pcls = 'quiz-review-pill';
+        let title = `第 ${i + 1} 题`;
+        if (!ua || ua.length === 0) {
+            pcls += ' wrong';
+            title += ' · 未作答';
+        } else if (isAnswerCorrect(q, ua)) {
+            pcls += ' correct';
+            title += ' · 正确';
+        } else {
+            pcls += ' wrong';
+            const userLetters = ua.map(a => optionLetters[a]).join('');
+            const correctLetters = q.correctAnswers.map(a => optionLetters[a]).join('');
+            title += ` · 错误(你选 ${userLetters},正确 ${correctLetters})`;
+        }
+        pillsHTML += `<div class="${pcls}" title="${title}" onclick="jumpTo(${i})">${i + 1}</div>`;
+    });
+
+    $('quizNav').style.display = 'none';
+    $('questionArea').innerHTML = `
+        <div class="quiz-results">
+            <div class="score-ring">
+                <svg width="200" height="200">
+                    <circle class="bg" cx="100" cy="100" r="${r}" fill="none" stroke-width="12"></circle>
+                    <circle class="fg" cx="100" cy="100" r="${r}" fill="none" stroke-width="12"
+                        stroke-linecap="round"
+                        stroke-dasharray="${circ}"
+                        stroke-dashoffset="${circ}"
+                        style="stroke:${ringColor};"></circle>
+                </svg>
+                <div class="score-text">
+                    <div class="score-number" id="scoreNumber">0</div>
+                    <div class="score-label">/ 100 分</div>
+                </div>
+            </div>
+            <h2>${passed ? '通关达成' : '继续努力'}</h2>
+            <p class="verdict">${verdict}</p>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-num" style="color:var(--green)">${correct}</div>
+                    <div class="stat-label">答对</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num" style="color:var(--red)">${wrong}</div>
+                    <div class="stat-label">答错 / 未答</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num">${total}</div>
+                    <div class="stat-label">总题数</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num" style="color:${passed ? 'var(--green)' : 'var(--warm)'}">${passed ? '通过' : '未通过'}</div>
+                    <div class="stat-label">评定</div>
+                </div>
+            </div>
+
+            <div style="font-size:14px;color:var(--text-2);margin-bottom:8px;">点击题号可查看每题解析</div>
+            <div class="quiz-review-list">${pillsHTML}</div>
+
+            <div class="actions">
+                <a class="quiz-nav-btn primary" href="quiz.html?exam=${state.examCode}&mode=practice">重做(练习模式)</a>
+                <a class="quiz-nav-btn" href="quiz.html?exam=${state.examCode}&mode=exam">重做(考试模式)</a>
+                <a class="quiz-nav-btn" href="practice.html">返回刷题中心</a>
+            </div>
+        </div>`;
+
+    animateScore(score);
+    animateRing(offset);
+}
+
+function animateScore(target) {
+    const el = $('scoreNumber');
+    let cur = 0;
+    const step = Math.max(1, Math.ceil(target / 40));
+    const t = setInterval(() => {
+        cur += step;
+        if (cur >= target) { cur = target; clearInterval(t); }
+        el.textContent = cur;
+    }, 30);
+}
+
+function animateRing(finalOffset) {
+    const fg = document.querySelector('.quiz-results .score-ring .fg');
+    if (!fg) return;
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            fg.style.strokeDashoffset = finalOffset;
+        });
+    });
+}
+
+/* ===== 题号回顾跳转 ===== */
+function jumpTo(idx) {
+    state.currentIndex = idx;
+    renderQuestion();
+    $('quizNav').style.display = 'flex';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ===== 启动 ===== */
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+
+</body>
+</html>
