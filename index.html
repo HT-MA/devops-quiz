@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="运维忍者 OpsNinja — 免费 DevOps 刷题平台。Kubernetes、Linux、Git、Jenkins、Terraform 五大科目,详细解析、认证指南,助你掌握 DevOps 核心技能。">
+    <meta name="keywords" content="DevOps, Kubernetes, Linux, Git, Jenkins, Terraform, 刷题, 模拟考试, 运维忍者">
+    <title>运维忍者 — DevOps 刷题平台 | 免费模拟考试</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+<script>try{const t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<!-- ===== Navigation ===== -->
+<nav id="nav"></nav>
+
+<!-- ===== Hero ===== -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-particles" id="particles"></div>
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="dot"></span>
+                全新上线 · Kubernetes / Linux / Git / Jenkins / Terraform
+            </div>
+            <h1>
+                掌握 DevOps 核心技能<br>
+                <span class="accent">一次通关</span><br>
+                <span class="strike">拒绝死记硬背</span>
+            </h1>
+            <p>免费模拟考试、详细解析、认证指南——覆盖五大 DevOps 技术栈。练习模式即时反馈,考试模式模拟实战。无需注册,立即开始。</p>
+            <div class="hero-actions">
+                <a href="practice.html" class="btn-primary">开始练习 →</a>
+                <a href="certifications.html" class="btn-secondary">浏览认证</a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="num" data-target="5">0</div>
+                    <div class="label">技术科目</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num" data-target="640" id="totalQStat">0</div>
+                    <div class="label">+ 精选题目</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num" data-target="100">0</div>
+                    <div class="label">% 免费</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num" data-target="0">0</div>
+                    <div class="label">元 · 注册费用</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Features ===== -->
+<section class="section" id="features">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="section-tag">核心功能</span>
+            <h2 class="section-title">你需要的一切,都在这里</h2>
+            <p class="section-sub">从即时反馈到计时模拟,从领域分析到专家解析——全方位备考体验</p>
+        </div>
+        <div class="features-grid">
+            <a href="practice.html" class="feature-card reveal" style="text-decoration:none;color:inherit">
+                <div class="feature-icon">⚡</div>
+                <h3>即时反馈</h3>
+                <p>练习模式下每答一题立即查看正确答案和详细解析,包含官方文档参考链接</p>
+            </a>
+            <a href="practice.html" class="feature-card reveal" style="text-decoration:none;color:inherit">
+                <div class="feature-icon">⏱️</div>
+                <h3>计时考试模式</h3>
+                <p>模拟真实考试环境,倒计时 + 答题卡导航,让你提前适应考场节奏,消除紧张感</p>
+            </a>
+            <a href="practice.html" class="feature-card reveal" style="text-decoration:none;color:inherit">
+                <div class="feature-icon">📊</div>
+                <h3>按域分析</h3>
+                <p>题目按知识域组织,成绩单定位薄弱环节,让复习更有针对性</p>
+            </a>
+            <a href="practice.html" class="feature-card reveal" style="text-decoration:none;color:inherit">
+                <div class="feature-icon">🎓</div>
+                <h3>专家解析</h3>
+                <p>每道题都附带专家级解释,深入讲解原理与最佳实践,不只是背答案</p>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Question of the Day ===== -->
+<section class="section" id="qotd" style="padding-top: 0;">
+    <div class="container">
+        <div class="qotd-wrap reveal">
+            <div class="qotd-date">
+                <div class="month" id="qotdMonth">—</div>
+                <div class="day" id="qotdDay">—</div>
+                <div class="label">每日一题</div>
+            </div>
+            <div class="qotd-content">
+                <div class="qotd-tag" id="qotdTag"></div>
+                <h3 id="qotdQuestion"></h3>
+                <div class="qotd-options" id="qotdOptions"></div>
+                <div class="qotd-explain" id="qotdExplain"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Game Promo ===== -->
+<section class="section" id="game" style="padding-top: 0;">
+    <div class="container">
+        <div class="game-banner reveal">
+            <div class="game-visual">🎮</div>
+            <div class="game-text">
+                <h3>学习累了?来玩一局</h3>
+                <p>躲避生产事故、收集部署徽章——一个有趣的街机小游戏,放松一下大脑,你值得休息</p>
+                <a href="game.html" class="btn-primary">开始游戏 →</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Certifications ===== -->
+<section class="section" id="certifications">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="section-tag">认证体系</span>
+            <h2 class="section-title">DevOps 认证全览</h2>
+            <p class="section-sub">从 Kubernetes 到 Linux 到 IaC,找到适合你的认证路径</p>
+        </div>
+
+        <div class="cert-filter reveal">
+            <button class="filter-btn active" data-group="all">全部</button>
+            <button class="filter-btn" data-group="k8s">Kubernetes</button>
+            <button class="filter-btn" data-group="linux">Linux</button>
+            <button class="filter-btn" data-group="terraform">Terraform</button>
+            <button class="filter-btn" data-group="path">学习路径</button>
+        </div>
+
+        <div class="cert-table-wrap reveal">
+            <table class="cert-table" id="certTable">
+                <thead>
+                    <tr>
+                        <th>认证名称</th>
+                        <th>机构</th>
+                        <th>形式</th>
+                        <th>时长</th>
+                        <th>通过线</th>
+                        <th>费用</th>
+                    </tr>
+                </thead>
+                <tbody id="certTbody"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Learning Paths ===== -->
+<section class="section" style="padding-top: 0;">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="section-tag">学习路径</span>
+            <h2 class="section-title">你应该先刷哪科?</h2>
+            <p class="section-sub">根据你的经验和目标,选择最合适的科目组合</p>
+        </div>
+        <div class="paths-grid">
+            <a href="practice.html?exam=k8s" class="path-card reveal" style="text-decoration:none;color:inherit">
+                <div class="path-icon">☸️</div>
+                <h4>容器方向</h4>
+                <div class="exp">对标 CKA / CKAD</div>
+                <p>从 <strong>Kubernetes</strong> 科目开始,掌握容器编排核心;搭配 <strong>Git</strong> 科目夯实协作基础,是云原生岗位的标配技能组合。</p>
+                <div class="cert-rec">K8s + Git →</div>
+            </a>
+            <a href="practice.html?exam=linux" class="path-card reveal" style="text-decoration:none;color:inherit">
+                <div class="path-icon">🐧</div>
+                <h4>系统方向</h4>
+                <div class="exp">对标 RHCSA / RHCE</div>
+                <p>从 <strong>Linux</strong> 科目开始,覆盖命令、权限、systemd、存储与性能排查——一切 DevOps 的地基。</p>
+                <div class="cert-rec">Linux →</div>
+            </a>
+            <a href="practice.html?exam=terraform" class="path-card reveal" style="text-decoration:none;color:inherit">
+                <div class="path-icon">🏗️</div>
+                <h4>自动化方向</h4>
+                <div class="exp">IaC + CI/CD</div>
+                <p><strong>Terraform</strong> 管基础设施即代码,<strong>Jenkins</strong> 管持续集成与交付——自动化工程师的核心武器库。</p>
+                <div class="cert-rec">Terraform + Jenkins →</div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== About ===== -->
+<section class="section" id="about" style="padding-top: 0;">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="section-tag">关于我们</span>
+            <h2 class="section-title">为学习者而生</h2>
+        </div>
+        <div style="max-width: 680px; margin: 0 auto; text-align: center;" class="reveal">
+            <p style="font-size: 17px; color: var(--text-1); line-height: 1.8;">
+                运维忍者致力于让 DevOps 学习对所有人触手可及。无论你是初涉运维的新手,还是准备挑战 CKA 的资深工程师,
+                我们的免费模拟考试与认证指南都能为你提供通关所需的一切。
+            </p>
+            <p style="font-size: 17px; color: var(--text-1); line-height: 1.8; margin-top: 16px;">
+                无需注册,直接开始练习。
+            </p>
+            <div style="margin-top: 32px;">
+                <a href="practice.html" class="btn-primary">开始你的 DevOps 之旅 →</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer id="footer"></footer>
+
+<script src="app.js"></script>
+<script src="exam-config.js"></script>
+<script src="certs-data.js"></script>
+<script src="banks/questions-k8s.js"></script>
+<script src="banks/questions-linux.js"></script>
+<script src="banks/questions-git.js"></script>
+<script src="banks/questions-jenkins.js"></script>
+<script src="banks/questions-terraform.js"></script>
+<script src="questions-bank.js"></script>
+<script>
+    // ===== Particles =====
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 15 + 's';
+        p.style.animationDuration = (10 + Math.random() * 10) + 's';
+        const size = 2 + Math.random() * 4;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        particlesContainer.appendChild(p);
+    }
+
+    // ===== 总题数统计(数据驱动) =====
+    if (QUESTION_BANK.length > 0) {
+        document.getElementById('totalQStat').dataset.target = QUESTION_BANK.length;
+    }
+
+    // ===== Counter animation =====
+    const counters = document.querySelectorAll('.hero-stat .num');
+    const animateCounter = (el) => {
+        const target = parseInt(el.dataset.target);
+        if (target === 0) { el.textContent = '0'; return; }
+        let current = 0;
+        const step = Math.ceil(target / 50);
+        const timer = setInterval(() => {
+            current += step;
+            if (current >= target) { current = target; clearInterval(timer); }
+            el.textContent = current;
+        }, 30);
+    };
+
+    // ===== Scroll reveal =====
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('in');
+                if (entry.target.classList.contains('hero-stat')) {
+                    animateCounter(entry.target.querySelector('.num'));
+                }
+            }
+        });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    document.querySelectorAll('.hero-stat').forEach(el => observer.observe(el));
+
+    // ===== 每日一题(数据驱动,按日期种子,当日固定;仅单/判断题) =====
+    const QOTD_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const today = new Date().toISOString().slice(0, 10);
+    const qotdPool = QUESTION_BANK.filter(q => q.type !== '多选题');
+    const QOTD = getQuestionOfTheDay(qotdPool, today);
+
+    (function renderQOTD() {
+        const monthNames = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+        const d = new Date();
+        document.getElementById('qotdMonth').textContent = monthNames[d.getMonth()];
+        document.getElementById('qotdDay').textContent = String(d.getDate()).padStart(2, '0');
+        if (!QOTD) {
+            document.getElementById('qotdTag').textContent = '题库未加载';
+            document.getElementById('qotdQuestion').textContent = '题库尚未就绪,请刷新页面重试。';
+            document.getElementById('qotdOptions').innerHTML = '';
+            return;
+        }
+        document.getElementById('qotdTag').textContent = `🔥 ${QOTD.subject.toUpperCase()} · ${QOTD.topic} · ${QOTD.type}`;
+        document.getElementById('qotdQuestion').textContent = QOTD.question;
+        document.getElementById('qotdOptions').innerHTML = QOTD.options.map((opt, i) =>
+            `<div class="qotd-option" data-idx="${i}" onclick="checkAnswer(this)">
+                <span class="key">${QOTD_LETTERS[i]}</span> ${opt}
+            </div>`
+        ).join('');
+        const correctLetter = QOTD_LETTERS[QOTD.correctAnswers[0]];
+        document.getElementById('qotdExplain').innerHTML =
+            `<strong>✅ 正确答案:${correctLetter}. ${QOTD.options[QOTD.correctAnswers[0]]}</strong><br><br>
+            ${QOTD.explanation}<br><br>
+            📖 参考:<a href="${QOTD.ref}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">${QOTD.ref}</a>`;
+    })();
+
+    // ===== QOTD interaction =====
+    function checkAnswer(el) {
+        if (!QOTD) return;
+        document.querySelectorAll('.qotd-option').forEach(opt => {
+            opt.style.pointerEvents = 'none';
+            const idx = parseInt(opt.dataset.idx, 10);
+            if (idx === QOTD.correctAnswers[0]) opt.classList.add('correct');
+            else if (opt === el) opt.classList.add('wrong');
+        });
+        document.getElementById('qotdExplain').classList.add('show');
+    }
+
+    // ===== 认证表(数据驱动) =====
+    (function renderCertTable() {
+        const tbody = document.getElementById('certTbody');
+        tbody.innerHTML = CERTS.map(c => `
+            <tr data-group="${c.group}" onclick="window.location.href='certifications.html?cert=${c.id}'">
+                <td class="cert-name">${c.name}</td>
+                <td class="cert-code">${c.org}</td>
+                <td>${c.format}</td>
+                <td>${c.time}</td>
+                <td>${c.pass}</td>
+                <td class="cert-price">${c.price}</td>
+            </tr>`).join('');
+    })();
+
+    // ===== Cert filter =====
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const group = btn.dataset.group;
+            document.querySelectorAll('#certTbody tr').forEach(row => {
+                row.style.display = (group === 'all' || row.dataset.group === group) ? '' : 'none';
+            });
+        });
+    });
+</script>
+
+</body>
+</html>
