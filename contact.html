@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="联系运维忍者 — 有问题？随时告诉我们。通过 GitHub Issues 提交反馈与建议。">
+    <meta name="description" content="联系运维忍者 — 题库纠错与内容建议，欢迎通过 GitHub Issues 提交。">
     <title>联系我们 | 运维忍者</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -147,7 +147,7 @@
             .contact-form-wrap { padding: 32px 24px; }
         }
     </style>
-<script>const t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');</script>
+<script>try{const t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 </head>
 <body>
 
@@ -199,7 +199,7 @@
         <div class="contact-form-wrap reveal">
             <div id="formContainer">
                 <h2>发送消息</h2>
-                <p class="form-intro">填写下方表单，我们会尽快与你联系</p>
+                <p class="form-intro">站点为纯静态部署，表单为演示用途；题库纠错与建议请通过 GitHub Issues 提交。</p>
                 <form class="contact-form" id="contactForm" novalidate>
                     <div class="form-group">
                         <label for="name">姓名</label>
@@ -233,9 +233,9 @@
 
             <!-- 成功提示 -->
             <div class="form-success" id="formSuccess">
-                <div class="success-icon">✅</div>
-                <h3>消息发送成功！</h3>
-                <p>感谢你的反馈，我们已收到你的消息。<br>如需持续跟进，欢迎通过 GitHub Issues 提交。</p>
+                <div class="success-icon">📢</div>
+                <h3>演示表单</h3>
+                <p>静态站点不存储消息，题库纠错与内容建议请通过 GitHub Issues 提交。</p>
                 <button class="btn-secondary" id="resetFormBtn">再发一条</button>
             </div>
         </div>
