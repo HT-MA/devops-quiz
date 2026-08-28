@@ -1,0 +1,15 @@
+{
+  "name": "opsninja-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "运维忍者 OpsNinja — 免费 DevOps 刷题网站(Kubernetes / Linux / Git / Jenkins / Terraform)",
+  "scripts": {
+    "test": "node outputs/test-exam-config.js && node outputs/test-bank-logic.js && node outputs/test-verify-banks.js",
+    "verify": "node outputs/verify-banks.js",
+    "e2e": "node outputs/e2e.js",
+    "serve": "python -m http.server 8080"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
