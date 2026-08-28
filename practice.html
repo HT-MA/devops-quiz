@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="运维忍者刷题中心 — Kubernetes、Linux、Git、Jenkins、Terraform 五大科目,练习模式即时反馈,考试模式计时批改,免费在线刷题。">
+    <title>刷题中心 | 运维忍者</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+<script>try{const t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<!-- ===== Navigation ===== -->
+<nav id="nav"></nav>
+
+<!-- ===== Page Header ===== -->
+<header class="page-header">
+    <div class="page-header-bg"></div>
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="index.html">首页</a>
+            <span class="sep">/</span>
+            <span>刷题中心</span>
+        </div>
+        <h1>刷题中心</h1>
+        <p>选择科目,开始练习。支持即时反馈和计时考试两种模式。</p>
+    </div>
+</header>
+
+<!-- ===== Subjects ===== -->
+<section class="section" style="padding-top: 40px;">
+    <div class="container">
+        <div class="exam-grid" id="examGrid"></div>
+
+        <!-- Mode tips -->
+        <div class="qotd-wrap reveal" style="margin-top: 64px; grid-template-columns: auto 1fr; gap: 32px;">
+            <div class="qotd-date">
+                <div class="month">MODE</div>
+                <div class="day">02</div>
+                <div class="label">两种模式</div>
+            </div>
+            <div class="qotd-content">
+                <div class="qotd-tag">如何选择模式</div>
+                <h3 style="font-size:20px;font-weight:700;margin-bottom:16px;">练习模式 vs 考试模式</h3>
+                <p style="font-size:15px;color:var(--text-1);line-height:1.9;margin-bottom:12px;">
+                    <strong style="color:var(--accent);">练习模式:</strong>答完每一题立即查看正确答案和详细解析,支持前后翻阅,不计时。适合复习阶段巩固知识点。
+                </p>
+                <p style="font-size:15px;color:var(--text-1);line-height:1.9;">
+                    <strong style="color:var(--warm);">考试模式:</strong>模拟真实考场,全程计时(60 分钟,Git 45 分钟),答完所有题后统一批改并展示成绩单与环形分数图。适合考前冲刺自测。
+                </p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer id="footer"></footer>
+
+<script src="app.js"></script>
+<script src="exam-config.js"></script>
+<script src="banks/questions-k8s.js"></script>
+<script src="banks/questions-linux.js"></script>
+<script src="banks/questions-git.js"></script>
+<script src="banks/questions-jenkins.js"></script>
+<script src="banks/questions-terraform.js"></script>
+<script src="questions-bank.js"></script>
+<script>
+/* ===== 科目卡片(数据驱动,题库缺失时置灰) ===== */
+(function renderSubjects() {
+    const grid = document.getElementById('examGrid');
+    let html = '';
+    for (const [code, meta] of Object.entries(EXAM_META)) {
+        const count = QUESTION_BANK.filter(q => q.subject === code).length;
+        const broken = count === 0;
+        html += `
+        <div class="exam-card reveal${broken ? ' broken' : ''}" data-exam="${code}">
+            <div class="exam-card-head">
+                <div>
+                    <h3>${meta.name}</h3>
+                    <div class="exam-code">${meta.cert || 'DevOps 技能'}</div>
+                </div>
+                ${broken ? '<span class="cert-level level-ace">题库未加载</span>' : `<span class="cert-level level-aca">${count} 题</span>`}
+            </div>
+            <div class="exam-desc">${meta.desc}</div>
+            <div class="exam-meta">
+                <div class="exam-meta-item">题数 <strong style="color:var(--text-0)">${broken ? '—' : count}</strong></div>
+                <div class="exam-meta-item">时长 <strong style="color:var(--text-0)">${meta.duration}min</strong></div>
+                <div class="exam-meta-item">通过线 <strong style="color:var(--green)">${meta.passScore}</strong></div>
+            </div>
+            ${broken
+                ? '<div class="exam-actions"><span style="font-size:13px;color:var(--text-2);padding:10px 0;">该科目题库文件加载失败,不影响其他科目,请稍后刷新重试。</span></div>'
+                : `<div class="exam-actions">
+                    <a class="exam-btn-practice" href="quiz.html?exam=${code}&mode=practice">练习模式</a>
+                    <a class="exam-btn-exam" href="quiz.html?exam=${code}&mode=exam">考试模式</a>
+                </div>`}
+        </div>`;
+    }
+    grid.innerHTML = html;
+
+    /* 从 URL 定位科目(页脚等入口跳转) */
+    const examParam = new URLSearchParams(location.search).get('exam');
+    if (examParam && EXAM_META[examParam]) {
+        const target = document.querySelector(`#examGrid .exam-card[data-exam="${examParam}"]`);
+        if (target) {
+            target.classList.add('highlighted');
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+})();
+
+/* ===== 滚动渐显 ===== */
+const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('in');
+    });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+
+</body>
+</html>
