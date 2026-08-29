@@ -9,6 +9,62 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* 题量选择组件样式 */
+        .practice-options {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .practice-count-select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-2);
+            color: var(--text-0);
+            font-size: 14px;
+            font-family: var(--font-sans);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 80px;
+        }
+        
+        .practice-count-select:hover {
+            border-color: var(--accent);
+            background: var(--bg-3);
+        }
+        
+        .practice-count-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-dim);
+        }
+        
+        .practice-count-select option {
+            background: var(--bg-2);
+            color: var(--text-0);
+            padding: 8px;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 600px) {
+            .practice-options {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .practice-count-select {
+                width: 100%;
+                order: -1;
+            }
+            
+            .exam-btn-practice {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
 <script>try{const t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 </head>
 <body>
@@ -97,7 +153,15 @@
             ${broken
                 ? '<div class="exam-actions"><span style="font-size:13px;color:var(--text-2);padding:10px 0;">该科目题库文件加载失败,不影响其他科目,请稍后刷新重试。</span></div>'
                 : `<div class="exam-actions">
-                    <a class="exam-btn-practice" href="quiz.html?exam=${code}&mode=practice">练习模式</a>
+                    <div class="practice-options">
+                        <select class="practice-count-select" data-exam="${code}">
+                            <option value="10">10 题</option>
+                            <option value="20">20 题</option>
+                            <option value="30">30 题</option>
+                            <option value="50" selected>50 题</option>
+                        </select>
+                        <a class="exam-btn-practice" href="quiz.html?exam=${code}&mode=practice&n=50">练习模式</a>
+                    </div>
                     <a class="exam-btn-exam" href="quiz.html?exam=${code}&mode=exam">考试模式</a>
                 </div>`}
         </div>`;
@@ -122,6 +186,27 @@ const obs = new IntersectionObserver((entries) => {
     });
 }, { threshold: 0.1 });
 document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+/* ===== 题量选择逻辑 ===== */
+document.querySelectorAll('.practice-count-select').forEach(select => {
+    const examCode = select.dataset.exam;
+    const practiceBtn = select.parentElement.querySelector('.exam-btn-practice');
+    
+    // 从 localStorage 读取上次选择的题量
+    const savedCount = localStorage.getItem(`practice-count-${examCode}`);
+    if (savedCount && select.querySelector(`option[value="${savedCount}"]`)) {
+        select.value = savedCount;
+        practiceBtn.href = `quiz.html?exam=${examCode}&mode=practice&n=${savedCount}`;
+    }
+    
+    // 监听选择变化
+    select.addEventListener('change', function() {
+        const count = this.value;
+        practiceBtn.href = `quiz.html?exam=${examCode}&mode=practice&n=${count}`;
+        // 保存用户选择到 localStorage
+        localStorage.setItem(`practice-count-${examCode}`, count);
+    });
+});
 </script>
 
 </body>
