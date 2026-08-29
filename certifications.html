@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="运维忍者认证指南 — CKA、CKAD、CKS、RHCSA、RHCE、LFCS、Terraform Associate 认证介绍、知识域分布与备考建议,附 Git、Jenkins 学习路径。">
+    <title>认证指南 | 运维忍者</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+<script>try{const t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<!-- ===== Navigation ===== -->
+<nav id="nav"></nav>
+
+<!-- ===== Page Header ===== -->
+<header class="page-header">
+    <div class="page-header-bg"></div>
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="index.html">首页</a>
+            <span class="sep">/</span>
+            <span>认证指南</span>
+        </div>
+        <h1>DevOps 认证指南</h1>
+        <p>CKA / CKAD / CKS · RHCSA / RHCE / LFCS · Terraform Associate,及 Git、Jenkins 学习路径</p>
+    </div>
+</header>
+
+<!-- ===== Overview table ===== -->
+<section class="section" style="padding-top: 40px;">
+    <div class="container">
+        <div class="cert-filter reveal">
+            <button class="filter-btn active" data-group="all">全部</button>
+            <button class="filter-btn" data-group="k8s">Kubernetes</button>
+            <button class="filter-btn" data-group="linux">Linux</button>
+            <button class="filter-btn" data-group="terraform">Terraform</button>
+            <button class="filter-btn" data-group="path">学习路径</button>
+        </div>
+        <div class="cert-table-wrap reveal">
+            <table class="cert-table" id="certTable">
+                <thead>
+                    <tr>
+                        <th>认证名称</th>
+                        <th>机构</th>
+                        <th>形式</th>
+                        <th>时长</th>
+                        <th>通过线</th>
+                        <th>费用</th>
+                    </tr>
+                </thead>
+                <tbody id="certTbody"></tbody>
+            </table>
+        </div>
+        <p class="reveal" style="margin-top:16px;font-size:13px;color:var(--text-2);text-align:center;">
+            ⚠️ 以上信息可能随官方政策调整,请以各官方页面为准(详情卡内附官网链接)。所有认证均为各机构商标,本站与任何认证机构无关联。
+        </p>
+    </div>
+</section>
+
+<!-- ===== Detail cards ===== -->
+<section class="section" style="padding-top: 20px;">
+    <div class="container">
+        <div class="exam-grid" id="certDetailGrid"></div>
+    </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer id="footer"></footer>
+
+<script src="app.js"></script>
+<script src="exam-config.js"></script>
+<script src="certs-data.js"></script>
+<script>
+/* ===== 概览表 ===== */
+(function renderTable() {
+    const tbody = document.getElementById('certTbody');
+    tbody.innerHTML = CERTS.map(c => `
+        <tr data-group="${c.group}" onclick="location.hash='cert-${c.id}';document.getElementById('cert-${c.id}').scrollIntoView({behavior:'smooth'});">
+            <td class="cert-name">${c.name}</td>
+            <td class="cert-code">${c.org}</td>
+            <td>${c.format}</td>
+            <td>${c.time}</td>
+            <td>${c.pass}</td>
+            <td class="cert-price">${c.price}</td>
+        </tr>`).join('');
+})();
+
+/* ===== 过滤 ===== */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const group = btn.dataset.group;
+        document.querySelectorAll('#certTbody tr').forEach(row => {
+            row.style.display = (group === 'all' || row.dataset.group === group) ? '' : 'none';
+        });
+        document.querySelectorAll('#certDetailGrid .exam-card').forEach(card => {
+            card.style.display = (group === 'all' || card.dataset.group === group) ? '' : 'none';
+        });
+    });
+});
+
+/* ===== 详情卡 ===== */
+(function renderDetails() {
+    const grid = document.getElementById('certDetailGrid');
+    grid.innerHTML = CERTS.map(c => `
+        <div class="exam-card reveal" id="cert-${c.id}" data-group="${c.group}">
+            <div class="exam-card-head">
+                <div>
+                    <h3>${c.name}</h3>
+                    <div class="exam-code">${c.org} · 有效期 ${c.validity}</div>
+                </div>
+                <span class="cert-level level-aca">${c.price}</span>
+            </div>
+            <div class="exam-desc">${c.desc}</div>
+            <div class="exam-meta">
+                <div class="exam-meta-item">形式 <strong style="color:var(--text-0)">${c.format}</strong></div>
+                <div class="exam-meta-item">时长 <strong style="color:var(--text-0)">${c.time}</strong></div>
+                <div class="exam-meta-item">通过线 <strong style="color:var(--green)">${c.pass}</strong></div>
+            </div>
+            <div style="font-size:14px;color:var(--text-1);line-height:1.9;margin:4px 0 12px;">
+                <strong style="color:var(--text-0);">知识域:</strong><br>
+                ${c.domains.map(d => `· ${d}`).join('<br>')}
+            </div>
+            <div style="font-size:14px;color:var(--text-1);line-height:1.9;margin-bottom:16px;">
+                <strong style="color:var(--text-0);">备考建议:</strong><br>
+                ${c.tips.map(t => `· ${t}`).join('<br>')}
+            </div>
+            <div class="exam-actions">
+                <a class="exam-btn-practice" href="quiz.html?exam=${c.subject}&mode=practice">开始练习</a>
+                <a class="exam-btn-exam" href="${c.officialUrl}" target="_blank" rel="noopener">官方页面 ↗</a>
+            </div>
+        </div>`).join('');
+})();
+
+/* ===== URL 定位: ?cert=<id> 滚动到对应详情卡 ===== */
+(function locateCert() {
+    const certParam = new URLSearchParams(location.search).get('cert');
+    if (certParam) {
+        const target = document.getElementById('cert-' + certParam);
+        if (target) {
+            target.classList.add('highlighted');
+            setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+        }
+    }
+})();
+
+/* ===== 滚动渐显 ===== */
+const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('in');
+    });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+
+</body>
+</html>
