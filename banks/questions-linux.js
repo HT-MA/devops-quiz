@@ -1560,3 +1560,6 @@ const LINUX_QUESTIONS = [
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = LINUX_QUESTIONS;
 }
+
+if (typeof window !== 'undefined') { window.LINUX_QUESTIONS = LINUX_QUESTIONS; }
+

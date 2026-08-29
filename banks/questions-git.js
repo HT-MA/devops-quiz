@@ -132,3 +132,6 @@ const GIT_QUESTIONS = [
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = GIT_QUESTIONS;
 }
+
+if (typeof window !== 'undefined') { window.GIT_QUESTIONS = GIT_QUESTIONS; }
+

@@ -131,3 +131,6 @@ const TERRAFORM_QUESTIONS = [
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = TERRAFORM_QUESTIONS;
 }
+
+if (typeof window !== 'undefined') { window.TERRAFORM_QUESTIONS = TERRAFORM_QUESTIONS; }
+

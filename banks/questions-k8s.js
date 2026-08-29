@@ -1562,3 +1562,6 @@ const K8S_QUESTIONS = [
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = K8S_QUESTIONS;
 }
+
+if (typeof window !== 'undefined') { window.K8S_QUESTIONS = K8S_QUESTIONS; }
+

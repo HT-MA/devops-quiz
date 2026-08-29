@@ -131,3 +131,6 @@ const JENKINS_QUESTIONS = [
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = JENKINS_QUESTIONS;
 }
+
+if (typeof window !== 'undefined') { window.JENKINS_QUESTIONS = JENKINS_QUESTIONS; }
+
