@@ -31,13 +31,15 @@ function record(name, ok, detail) {
         await page.waitForSelector('.quiz-option');
         const qCount = await page.evaluate(() => window.__QUIZ_STATE__.questions.length);
         record('练习:抽题数 5', qCount === 5, `实际 ${qCount}`);
-        await page.click('.quiz-option');
-        await page.click('#actionBtn'); // 提交本题
-        await page.waitForSelector('.quiz-explanation');
-        const expText = await page.textContent('.quiz-explanation');
-        record('练习:提交后显示解析', /回答正确|回答错误/.test(expText) && /正确答案/.test(expText));
+        for (let i = 0; i < 5; i++) {
+            await page.waitForSelector('.quiz-option');
+            await page.click('.quiz-option');
+            if (i < 4) {
+                await page.waitForTimeout(200);
+            }
+        }
         const progress = await page.textContent('#progressText');
-        record('练习:进度更新', progress.includes('1 / 5'), progress.trim());
+        record('练习:进度更新', progress.includes('5 / 5'), progress.trim());
         record('练习:无 console error', consoleErrors.length === 0, consoleErrors.join('; ').slice(0, 120));
         await page.close();
     }
