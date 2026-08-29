@@ -667,6 +667,83 @@ footer {
 .quiz-results .stat .stat-label { font-size: 13px; color: var(--text-2); margin-top: 4px; }
 .quiz-results .actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
 
+/* Wrong answer report */
+.wrong-report {
+    text-align: left; margin-top: 40px; padding-top: 32px;
+    border-top: 1px solid var(--border);
+}
+.wrong-report h3 {
+    font-size: 20px; font-weight: 700; margin-bottom: 24px;
+    color: var(--text-0); text-align: center;
+}
+.wrong-report-list { display: flex; flex-direction: column; gap: 20px; }
+.wrong-item {
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px;
+    transition: border-color 0.3s;
+}
+.wrong-item:hover { border-color: var(--border-hi); }
+.wrong-item-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px; flex-wrap: wrap;
+}
+.wrong-item-num {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--red-dim); color: var(--red);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+}
+.wrong-item-difficulty, .wrong-item-topic {
+    padding: 4px 12px; border-radius: 100px;
+    font-size: 12px; font-weight: 600;
+}
+.wrong-item-difficulty { background: var(--bg-3); }
+.wrong-item-topic { background: var(--accent-dim); color: var(--accent); }
+.wrong-item-question {
+    font-size: 16px; font-weight: 600; color: var(--text-0);
+    line-height: 1.6; margin-bottom: 16px;
+}
+.wrong-item-answers {
+    display: flex; gap: 24px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.wrong-answer {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border-radius: var(--radius-sm);
+    font-size: 14px;
+}
+.wrong-answer.user {
+    background: var(--red-dim); border: 1px solid rgba(255,100,128,0.3);
+}
+.wrong-answer.correct {
+    background: rgba(0,200,83,0.08); border: 1px solid rgba(0,200,83,0.3);
+}
+.answer-label { color: var(--text-1); font-weight: 500; }
+.answer-value { font-family: var(--font-mono); font-weight: 700; }
+.wrong-answer.user .answer-value { color: var(--red); }
+.wrong-answer.correct .answer-value { color: var(--green); }
+.wrong-item-explanation {
+    font-size: 14px; color: var(--text-1); line-height: 1.7;
+    padding: 16px; background: rgba(77,139,255,0.04);
+    border-radius: var(--radius-sm); border: 1px solid var(--border-hi);
+    margin-bottom: 12px;
+}
+.wrong-item-ref {
+    font-size: 13px; color: var(--text-2);
+    font-family: var(--font-mono);
+}
+.wrong-item-ref a { color: var(--accent); text-decoration: underline; }
+.wrong-item-ref a:hover { color: var(--accent-glow); }
+
+/* Perfect score */
+.perfect-score {
+    margin-top: 40px; padding: 40px;
+    background: rgba(0,200,83,0.05); border: 1px solid rgba(0,200,83,0.2);
+    border-radius: var(--radius); text-align: center;
+}
+.perfect-icon { font-size: 48px; margin-bottom: 16px; }
+.perfect-score h3 { font-size: 24px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+.perfect-score p { font-size: 16px; color: var(--text-1); }
+
 /* ===== Certification Detail Page ===== */
 .cert-detail-header {
     padding: 100px 0 40px;
@@ -855,4 +932,28 @@ footer {
 }
 [data-theme="light"] .domain-bar-fill {
     background: linear-gradient(90deg, var(--accent), #0066cc);
+}
+[data-theme="light"] .wrong-item {
+    background: var(--bg-2);
+    border-color: rgba(0,0,0,0.08);
+}
+[data-theme="light"] .wrong-item-num {
+    background: rgba(224,64,106,0.1);
+    color: var(--red);
+}
+[data-theme="light"] .wrong-answer.user {
+    background: rgba(224,64,106,0.08);
+    border-color: rgba(224,64,106,0.2);
+}
+[data-theme="light"] .wrong-answer.correct {
+    background: rgba(0,135,62,0.06);
+    border-color: rgba(0,135,62,0.2);
+}
+[data-theme="light"] .wrong-item-explanation {
+    background: rgba(50,108,229,0.04);
+    border-color: rgba(50,108,229,0.15);
+}
+[data-theme="light"] .perfect-score {
+    background: rgba(0,135,62,0.04);
+    border-color: rgba(0,135,62,0.15);
 }

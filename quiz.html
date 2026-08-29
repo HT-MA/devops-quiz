@@ -277,7 +277,7 @@ function renderQuestion() {
     });
 
     let explanationHTML = '';
-    if (showResult) {
+    if (showResult && state.finished) {
         const correct = isAnswerCorrect(q, ua);
         const correctLetters = q.correctAnswers.map(a => optionLetters[a]).join('、');
         explanationHTML = `
@@ -320,11 +320,20 @@ function selectOption(idx) {
         } else {
             state.userAnswers[i].push(idx);
         }
+        renderQuestion();
+        updateProgress();
     } else {
         state.userAnswers[i] = [idx];
+        state.submitted[i] = true;
+        updateProgress();
+        const last = state.questions.length - 1;
+        if (i === last) {
+            finishExam();
+        } else {
+            state.currentIndex++;
+            renderQuestion();
+        }
     }
-    renderQuestion();
-    updateProgress();
 }
 
 /* ===== 进度条 ===== */
@@ -356,16 +365,13 @@ function updateNavButtons() {
     }
 
     if (state.mode === 'practice') {
-        if (!state.submitted[i]) {
-            actionBtn.textContent = '提交本题 ✓';
-            actionBtn.disabled = (!state.userAnswers[i] || state.userAnswers[i].length === 0);
-        } else {
-            if (i === last) {
-                actionBtn.textContent = '查看成绩 📊';
-            } else {
-                actionBtn.textContent = '下一题 →';
-            }
+        const answered = state.userAnswers[i] && state.userAnswers[i].length > 0;
+        if (i === last && answered) {
+            actionBtn.textContent = '查看成绩 📊';
             actionBtn.disabled = false;
+        } else {
+            actionBtn.textContent = '下一题 →';
+            actionBtn.disabled = !answered;
         }
     } else {
         if (i === last) {
@@ -401,17 +407,11 @@ function bindNav() {
         }
 
         if (state.mode === 'practice') {
-            if (!state.submitted[i]) {
-                if (!state.userAnswers[i] || state.userAnswers[i].length === 0) return;
-                state.submitted[i] = true;
-                renderQuestion();
+            if (i === last) {
+                finishExam();
             } else {
-                if (i === last) {
-                    finishExam();
-                } else {
-                    state.currentIndex++;
-                    renderQuestion();
-                }
+                state.currentIndex++;
+                renderQuestion();
             }
         } else {
             if (i === last) {
@@ -467,6 +467,7 @@ function renderResults() {
 
     const optionLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
     let pillsHTML = '';
+    let wrongQuestions = [];
     state.questions.forEach((q, i) => {
         const ua = state.userAnswers[i];
         let pcls = 'quiz-review-pill';
@@ -474,14 +475,19 @@ function renderResults() {
         if (!ua || ua.length === 0) {
             pcls += ' wrong';
             title += ' · 未作答';
+            const correctLetters = q.correctAnswers.map(a => optionLetters[a]).join('、');
+            const diffColor = q.difficulty === '简单' ? 'var(--green)' : q.difficulty === '中等' ? 'var(--warm)' : 'var(--red)';
+            wrongQuestions.push({ num: i + 1, q, userLetters: null, correctLetters, diffColor });
         } else if (isAnswerCorrect(q, ua)) {
             pcls += ' correct';
             title += ' · 正确';
         } else {
             pcls += ' wrong';
             const userLetters = ua.map(a => optionLetters[a]).join('');
-            const correctLetters = q.correctAnswers.map(a => optionLetters[a]).join('');
+            const correctLetters = q.correctAnswers.map(a => optionLetters[a]).join('、');
             title += ` · 错误(你选 ${userLetters},正确 ${correctLetters})`;
+            const diffColor = q.difficulty === '简单' ? 'var(--green)' : q.difficulty === '中等' ? 'var(--warm)' : 'var(--red)';
+            wrongQuestions.push({ num: i + 1, q, userLetters, correctLetters, diffColor });
         }
         pillsHTML += `<div class="${pcls}" title="${title}" onclick="jumpTo(${i})">${i + 1}</div>`;
     });
@@ -526,6 +532,42 @@ function renderResults() {
 
             <div style="font-size:14px;color:var(--text-2);margin-bottom:8px;">点击题号可查看每题解析</div>
             <div class="quiz-review-list">${pillsHTML}</div>
+
+            ${wrongQuestions.length > 0 ? `
+            <div class="wrong-report">
+                <h3>📋 错题报告</h3>
+                <div class="wrong-report-list">
+                    ${wrongQuestions.map((item, idx) => `
+                    <div class="wrong-item">
+                        <div class="wrong-item-header">
+                            <span class="wrong-item-num">${item.num}</span>
+                            <span class="wrong-item-difficulty" style="color:${item.diffColor}">${esc(item.q.difficulty)}</span>
+                            <span class="wrong-item-topic">${esc(item.q.topic)}</span>
+                        </div>
+                        <div class="wrong-item-question">${esc(item.q.question)}</div>
+                        <div class="wrong-item-answers">
+                            <div class="wrong-answer user">
+                                <span class="answer-label">你的答案:</span>
+                                <span class="answer-value">${item.userLetters || '未作答'}</span>
+                            </div>
+                            <div class="wrong-answer correct">
+                                <span class="answer-label">正确答案:</span>
+                                <span class="answer-value">${item.correctLetters}</span>
+                            </div>
+                        </div>
+                        <div class="wrong-item-explanation">${esc(item.q.explanation)}</div>
+                        <div class="wrong-item-ref">📖 <a href="${esc(item.q.ref)}" target="_blank" rel="noopener">${esc(item.q.ref)}</a></div>
+                    </div>
+                    `).join('')}
+                </div>
+            </div>
+            ` : `
+            <div class="perfect-score">
+                <div class="perfect-icon">🎉</div>
+                <h3>全部答对!</h3>
+                <p>太棒了,继续保持!</p>
+            </div>
+            `}
 
             <div class="actions">
                 <a class="quiz-nav-btn primary" href="quiz.html?exam=${state.examCode}&mode=practice">重做(练习模式)</a>
